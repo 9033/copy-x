@@ -2,24 +2,31 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-function getFileHash(filePath) {
-  const fileBuffer = fs.readFileSync(filePath);
+async function getFileHash(filePath) {
   const hashSum = crypto.createHash('sha256');
-  hashSum.update(fileBuffer);
-  return hashSum.digest('hex');
+  const stream = fs.createReadStream(filePath);
+
+  return new Promise((resolve, reject) => {
+    stream.on('data', (chunk) => {
+      hashSum.update(chunk);
+    });
+    stream.on('end', () => {
+      resolve(hashSum.digest('hex'));
+    });
+    stream.on('error', reject);
+  });
 }
 
-function isSameFile(sourcePath, destPath) {
+async function isSameFile(sourcePath, destPath) {
   try {
-    const sourceStat = fs.statSync(sourcePath);
-    const destStat = fs.statSync(destPath);
-
+    const sourceStat = await fs.promises.stat(sourcePath);
+    const destStat = await fs.promises.stat(destPath);
     if (sourceStat.size !== destStat.size) {
       return false;
     }
 
-    const sourceHash = getFileHash(sourcePath);
-    const destHash = getFileHash(destPath);
+    const sourceHash = await getFileHash(sourcePath);
+    const destHash = await getFileHash(destPath);
 
     return sourceHash === destHash;
   } catch (err) {
@@ -27,23 +34,23 @@ function isSameFile(sourcePath, destPath) {
   }
 }
 
-function copyFile(sourcePath, destPath) {
+async function copyFile(sourcePath, destPath) {
   const destDir = path.dirname(destPath);
 
   if (!fs.existsSync(destDir)) {
     fs.mkdirSync(destDir, { recursive: true });
   }
 
-  if (fs.existsSync(destPath) && isSameFile(sourcePath, destPath)) {
+  if (fs.existsSync(destPath) && await isSameFile(sourcePath, destPath)) {
     console.log(`Skipping ${sourcePath} -> ${destPath} (already exists and identical)`);
     return;
   }
 
-  fs.copyFileSync(sourcePath, destPath);
+  await fs.promises.copyFile(sourcePath, destPath);
   console.log(`Copied ${sourcePath} -> ${destPath}`);
 }
 
-function copyDirectory(sourceDir, destDir) {
+async function copyDirectory(sourceDir, destDir) {
   if (!fs.existsSync(destDir)) {
     fs.mkdirSync(destDir, { recursive: true });
   }
@@ -57,14 +64,14 @@ function copyDirectory(sourceDir, destDir) {
     const stat = fs.statSync(sourcePath);
 
     if (stat.isDirectory()) {
-      copyDirectory(sourcePath, destPath);
+      await copyDirectory(sourcePath, destPath);
     } else {
-      copyFile(sourcePath, destPath);
+      await copyFile(sourcePath, destPath);
     }
   }
 }
 
-function main() {
+async function main() {
   const args = process.argv.slice(2);
 
   if (args.length !== 2) {
@@ -83,14 +90,14 @@ function main() {
   const sourceStat = fs.statSync(source);
 
   if (sourceStat.isDirectory()) {
-    copyDirectory(source, destination);
+    await copyDirectory(source, destination);
   } else {
     const destPath = path.isAbsolute(destination) ? destination : path.join(process.cwd(), destination);
     if (fs.existsSync(destPath) && fs.statSync(destPath).isDirectory()) {
       const fileName = path.basename(source);
-      copyFile(source, path.join(destPath, fileName));
+      await copyFile(source, path.join(destPath, fileName));
     } else {
-      copyFile(source, destPath);
+      await copyFile(source, destPath);
     }
   }
 
