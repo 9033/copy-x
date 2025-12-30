@@ -1,0 +1,11 @@
+{
+  "name": "copy-x",
+  "version": "1.0.0",
+  "description": "A file copying utility that skips existing files based on name, size, and hash comparison.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "author": "",
+  "license": "ISC"
+}
