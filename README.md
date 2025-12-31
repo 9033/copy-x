@@ -5,6 +5,7 @@ A Node.js CLI utility for copying files and directories, skipping existing files
 ## Features
 
 - Copies files and directories recursively
+- Extracts ZIP files while checking for existing files
 - Skips copying if the destination file already exists and is identical (same name, size, and content hash)
 - Supports binary files
 - CLI interface for easy use in PowerShell or other terminals
@@ -45,6 +46,11 @@ node index.js <source> <destination>
 3. Copy to an existing directory:
    ```
    node index.js file.txt ./existing_folder
+   ```
+
+4. Extract a ZIP file:
+   ```
+   node index.js archive.zip ./extract_folder
    ```
 
 The program will output messages indicating which files are copied or skipped.
@@ -91,6 +97,20 @@ To test the functionality:
    node index.js test_source test_dest
    ```
    - Only the new file should be copied.
+
+7. Create a ZIP file and test extraction:
+   ```ps
+   Compress-Archive -Path test_source -DestinationPath test.zip
+   node index.js test.zip test_unzip
+   ```
+   - This should extract all files and folders from the ZIP to `test_unzip`, maintaining the directory structure.
+
+8. Verify ZIP extraction and test skipping:
+   ```ps
+   Get-ChildItem -Recurse test_unzip
+   node index.js test.zip test_unzip
+   ```
+   - The second run should skip all files since they are identical.
 
 ## License
 

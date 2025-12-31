@@ -5,6 +5,7 @@ Node.js CLI 유틸리티로, 파일과 디렉터리를 복사하며, 이름, 크
 ## 기능
 
 - 파일과 디렉터리를 재귀적으로 복사
+- ZIP 파일을 압축 해제하면서 기존 파일 확인
 - 대상 파일이 이미 존재하고 동일한 경우(이름, 크기, 내용 해시가 같음) 복사를 건너뜀
 - 바이너리 파일 지원
 - PowerShell이나 다른 터미널에서 쉽게 사용할 수 있는 CLI 인터페이스
@@ -45,6 +46,11 @@ node index.js <source> <destination>
 3. 기존 디렉터리로 복사:
    ```
    node index.js file.txt ./existing_folder
+   ```
+
+4. ZIP 파일 압축 해제:
+   ```
+   node index.js archive.zip ./extract_folder
    ```
 
 프로그램은 복사되거나 건너뛴 파일을 나타내는 메시지를 출력합니다.
@@ -91,6 +97,20 @@ node index.js <source> <destination>
    node index.js test_source test_dest
    ```
    - 새 파일만 복사되어야 합니다.
+
+7. ZIP 파일을 만들고 압축 해제 테스트:
+   ```ps
+   Compress-Archive -Path test_source -DestinationPath test.zip
+   node index.js test.zip test_unzip
+   ```
+   - ZIP 파일에서 모든 파일과 폴더를 `test_unzip`으로 압축 해제하여 디렉터리 구조를 유지해야 합니다.
+
+8. ZIP 압축 해제 확인 및 건너뛰기 테스트:
+   ```ps
+   Get-ChildItem -Recurse test_unzip
+   node index.js test.zip test_unzip
+   ```
+   - 두 번째 실행 시 동일하므로 모든 파일을 건너뛰어야 합니다.
 
 ## 라이선스
 

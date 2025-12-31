@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const AdmZip = require('adm-zip');
 
 async function getFileHash(filePath) {
   const hashSum = crypto.createHash('sha256');
@@ -71,6 +72,38 @@ async function copyDirectory(sourceDir, destDir) {
   }
 }
 
+async function unzip(sourceZip, destDir) {
+  const zip = new AdmZip(sourceZip);
+  const entries = zip.getEntries();
+
+  for (const entry of entries) {
+    if (entry.isDirectory) continue;
+
+    const destPath = path.join(destDir, entry.entryName);
+    const destDirPath = path.dirname(destPath);
+
+    if (!fs.existsSync(destDirPath)) {
+      fs.mkdirSync(destDirPath, { recursive: true });
+    }
+
+    if (fs.existsSync(destPath)) {
+      // ZIP 파일의 해시 계산 (entry.getData() 사용, 큰 파일 주의)
+      const zipData = entry.getData();
+      const zipHash = crypto.createHash('sha256').update(zipData).digest('hex');
+      const destHash = await getFileHash(destPath);
+      if (zipHash === destHash) {
+        console.log(`Skipping ${entry.entryName} (already exists and identical)`);
+        continue;
+      }
+    }
+
+    // ZIP 데이터를 직접 파일로 쓰기
+    const zipData = entry.getData();
+    await fs.promises.writeFile(destPath, zipData);
+    console.log(`Extracted ${entry.entryName} -> ${destPath}`);
+  }
+}
+
 async function main() {
   const args = process.argv.slice(2);
 
@@ -87,17 +120,21 @@ async function main() {
     process.exit(1);
   }
 
-  const sourceStat = fs.statSync(source);
-
-  if (sourceStat.isDirectory()) {
-    await copyDirectory(source, destination);
+  if (path.extname(source).toLowerCase() === '.zip') {
+    await unzip(source, destination);
   } else {
-    const destPath = path.isAbsolute(destination) ? destination : path.join(process.cwd(), destination);
-    if (fs.existsSync(destPath) && fs.statSync(destPath).isDirectory()) {
-      const fileName = path.basename(source);
-      await copyFile(source, path.join(destPath, fileName));
+    const sourceStat = fs.statSync(source);
+
+    if (sourceStat.isDirectory()) {
+      await copyDirectory(source, destination);
     } else {
-      await copyFile(source, destPath);
+      const destPath = path.isAbsolute(destination) ? destination : path.join(process.cwd(), destination);
+      if (fs.existsSync(destPath) && fs.statSync(destPath).isDirectory()) {
+        const fileName = path.basename(source);
+        await copyFile(source, path.join(destPath, fileName));
+      } else {
+        await copyFile(source, destPath);
+      }
     }
   }
 
