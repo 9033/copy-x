@@ -60,7 +60,7 @@ node index.js <source> <destination>
 기능을 테스트하려면:
 
 1. 테스트 소스 디렉터리 생성:
-   ```
+   ```ps
    mkdir test_source
    New-Item -ItemType File -Path test_source\file1.txt -Value "Hello World"
    mkdir test_source\subfolder
@@ -74,7 +74,7 @@ node index.js <source> <destination>
    - `test_dest`로 모든 파일과 폴더를 복사해야 합니다.
 
 3. 복사 확인:
-   ```
+   ```ps
    Get-ChildItem -Recurse test_dest
    ```
 
@@ -92,7 +92,7 @@ node index.js <source> <destination>
    ```
 
 6. `test_source`에 새 파일을 추가하고 다시 복사:
-   ```
+   ```ps
    New-Item -ItemType File -Path test_source\newfile.txt -Value "New content"
    node index.js test_source test_dest
    ```
@@ -114,5 +114,4 @@ node index.js <source> <destination>
 
 ## 라이선스
 
-ISC</content>
-<parameter name="filePath">c:\sources\copy-x\README_ko.md
+ISC

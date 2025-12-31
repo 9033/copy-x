@@ -60,7 +60,7 @@ The program will output messages indicating which files are copied or skipped.
 To test the functionality:
 
 1. Create a test source directory:
-   ```
+   ```ps
    mkdir test_source
    New-Item -ItemType File -Path test_source\file1.txt -Value "Hello World"
    mkdir test_source\subfolder
@@ -74,7 +74,7 @@ To test the functionality:
    - This should copy all files and folders to `test_dest`.
 
 3. Verify the copy:
-   ```
+   ```ps
    Get-ChildItem -Recurse test_dest
    ```
 
@@ -92,7 +92,7 @@ To test the functionality:
    ```
 
 6. Add a new file to `test_source` and copy again:
-   ```
+   ```ps
    New-Item -ItemType File -Path test_source\newfile.txt -Value "New content"
    node index.js test_source test_dest
    ```
@@ -114,5 +114,4 @@ To test the functionality:
 
 ## License
 
-ISC</content>
-<parameter name="filePath">c:\sources\copy-x\README.md
+ISC
